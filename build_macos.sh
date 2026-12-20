@@ -11,7 +11,6 @@ echo "==> [1/5] 准备独立打包虚拟环境..."
 if [ ! -d "${VENV_DIR}" ]; then
   python3 -m venv "${VENV_DIR}"
 fi
-"${VENV_DIR}/bin/python" -m pip install --upgrade pip -q
 "${VENV_DIR}/bin/pip" install -r requirements-desktop.txt -q
 
 echo "==> [2/5] 生成应用图标..."

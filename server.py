@@ -101,7 +101,24 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         with open(full_path, "rb") as fh:
             self._send_bytes(200, fh.read(), ctype)
 
+
+    def _host_allowed(self) -> bool:
+        # DNS-rebinding / cross-site guard: only loopback Host and Origin.
+        host = (self.headers.get("Host") or "").strip().lower()
+        hostname = host.rsplit(":", 1)[0].strip("[]") if host else ""
+        if hostname not in ("127.0.0.1", "localhost", "::1"):
+            return False
+        origin = (self.headers.get("Origin") or "").strip().lower()
+        if origin:
+            ohost = urlparse(origin).hostname or ""
+            if ohost not in ("127.0.0.1", "localhost", "::1"):
+                return False
+        return True
+
     def do_GET(self) -> None:
+        if not self._host_allowed():
+            self._send_error_json(403, "禁止访问")
+            return
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)
@@ -151,6 +168,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             self._send_error_json(500, f"服务器处理失败: {e}")
 
     def do_POST(self) -> None:
+        if not self._host_allowed():
+            self._send_error_json(403, "禁止访问")
+            return
         parsed = urlparse(self.path)
         path = parsed.path
         qs = parse_qs(parsed.query)

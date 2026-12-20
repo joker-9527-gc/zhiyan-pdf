@@ -7,8 +7,7 @@ Write-Host "==> [1/4] 准备独立打包虚拟环境..."
 if (-not (Test-Path ".venv-build")) {
     python -m venv .venv-build
 }
-.\.venv-build\Scripts\python.exe -m pip install --upgrade pip -q
-.\.venv-build\Scripts\pip.exe install -r requirements-desktop.txt -q
+.\.venv-build\Scripts\pip.exe install --require-hashes -r requirements-windows-lock.txt -q
 
 Write-Host "==> [2/4] 生成应用图标..."
 .\.venv-build\Scripts\python.exe scripts\generate_icons.py
